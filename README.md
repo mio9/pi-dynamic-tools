@@ -14,20 +14,25 @@ to the models only when you (and your model) need them.
 
 ## Install
 
-The repo is not published to npm yet, so clone it and install it globally:
+```sh
+pi install npm:pi-dynamic-tools
+```
+
+That installs the extension from npm into your global pi settings
+(`~/.pi/agent/settings.json`), available in every project.
+
+Verify with `pi list`; remove with `pi remove <source>`; update with
+`pi update --extensions`.
+
+For local installation (and hack on a checkout instead), clone it and install the path locally:
 
 ```sh
 git clone https://github.com/mio9/pi-dynamic-tools.git
 pi install /absolute/path/to/pi-dynamic-tools
 ```
 
-That loads the extension from your checkout into your global pi settings
-(`~/.pi/agent/settings.json`), available in every project. The checkout is
-used in place (no copy), so keep it — moving or deleting it removes the
-extension.
-
-Verify with `pi list`; remove with `pi remove <source>`; update with
-`pi update --extensions`.
+A local path is used in place (no copy), so keep the checkout — moving or
+deleting it removes the extension.
 
 ## How it works
 
@@ -81,7 +86,8 @@ tools (web_search and family, subagent, contact_supervisor, bg_wait) remain
 active at first turn because other extensions (pi-web-access, pi-subagents)
 activate their own tools at session start; measurements are chars, not
 tokens, taken on the first turn of a fresh session. Activation is
-load-once per session: tools stay active after first search.
+load-once per session: tools stay active after first search. Benefits most 
+on pi packages that add huge tool definitions
 
 
 ## Develop
