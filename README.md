@@ -8,7 +8,7 @@ But you do not need *all* of them, *all* the time (e.g., openwiki), but they jac
 The fix? don't load them in until you need it
 
 The goal: trim out unused tool definitions for extensions and tools you do not need to use now, pass them 
-to the models only when you need them.
+to the models only when you (and your model) need them.
 
 ## Install
 
