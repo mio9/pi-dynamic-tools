@@ -7,7 +7,7 @@ But you do not need *all* of them, *all* the time (e.g., openwiki), but they jac
 
 The fix? don't load them in until you need it
 
-The goal: trim out unused tool definitions for extenisons and tools you do not need to use now, pass them 
+The goal: trim out unused tool definitions for extensions and tools you do not need to use now, pass them 
 to the models only when you need them.
 
 ## How it works
@@ -33,6 +33,36 @@ docs-only task skips an openwiki tools set, and sessions without subagent or
 delegation features skip their whole tool family. Every turn re-pays the full
 definition of every active tool, so each trimmed definition is saved on every
 request.
+
+## Proof
+
+Measured on this machine (first turn, session start) with an instrumented
+probe (`scripts/measure.ts`), an empty prompt, fresh session:
+
+| |Baseline|+extension|
+|---|---|---|
+|Active tools|39|17|
+|Tool definitions sent|49,413 chars|20,265 chars|
+|System prompt|22,407 chars|18,584 chars|
+
+That is **56% fewer active tools**, **59% fewer tool-definition characters**
+and **17% smaller system prompt**. ~4 chars per token, so that is roughly
+~7,000 fewer tokens of tool definitions per turn (roughly 1,000 tokens of
+system prompt) — saved on every request.
+
+Reproduce:
+
+```sh
+pi --mode json -p "Reply with exactly OK" -e ./scripts/measure.ts 2>&1 | grep PROBE
+pi --mode json -p "Reply with exactly OK" -e ./scripts/measure.ts -e ./extensions/index.ts 2>&1 | grep PROBE
+```
+
+Caveats — numbers vary with your installed extensions and tools; extra 8
+tools (web_search and family, subagent, contact_supervisor, bg_wait) remain
+active at first turn because other extensions (pi-web-access, pi-subagents)
+activate their own tools at session start; measurements are chars, not
+tokens, taken on the first turn of a fresh session. Activation is
+load-once per session: tools stay active after first search.
 
 ## Install
 
