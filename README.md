@@ -2,8 +2,10 @@
 
 > You need that extension, you need their tools, but not in every run and every time
 
-Problem: As you install extensions, your system prompt gets longer with all those extra tools definitions.
+Problem: pi let you build your own harness that suits you, but you are capable, you install extensions to help, your system prompt gets huge with all those extra tools definitions.
 But you do not need *all* of them, *all* the time (e.g., openwiki), but they jack up your system prompt anyways.
+
+... and, a "hello" now costs 32k tokens of context. Wasted input size, wasted prefill and prefix if you're doing local LLM.
 
 The fix? don't load them in until you need it
 
