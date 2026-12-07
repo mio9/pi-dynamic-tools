@@ -10,6 +10,23 @@ The fix? don't load them in until you need it
 The goal: trim out unused tool definitions for extensions and tools you do not need to use now, pass them 
 to the models only when you need them.
 
+## Install
+
+The repo is not published to npm yet, so clone it and install it globally:
+
+```sh
+git clone https://github.com/<owner>/pi-dynamic-tools.git
+pi install /absolute/path/to/pi-dynamic-tools
+```
+
+That loads the extension from your checkout into your global pi settings
+(`~/.pi/agent/settings.json`), available in every project. The checkout is
+used in place (no copy), so keep it — moving or deleting it removes the
+extension.
+
+Verify with `pi list`; remove with `pi remove <source>`; update with
+`pi update --extensions`.
+
 ## How it works
 
 The extension registers a `search_tools` tool and keeps only the core builtins
@@ -64,15 +81,6 @@ activate their own tools at session start; measurements are chars, not
 tokens, taken on the first turn of a fresh session. Activation is
 load-once per session: tools stay active after first search.
 
-## Install
-
-```json
-{
-  "packages": ["./pi-dynamic-tools"]
-}
-```
-
-or `pi --extension ./extensions/index.ts` for a one-off run.
 
 ## Develop
 
