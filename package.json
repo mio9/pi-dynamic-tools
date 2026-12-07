@@ -1,6 +1,6 @@
 {
   "name": "pi-dynamic-tools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Defer non-essential tool definitions until needed, keeping the system prompt lean.",
   "keywords": [
     "pi-package"
