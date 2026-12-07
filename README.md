@@ -15,7 +15,7 @@ to the models only when you (and your model) need them.
 The repo is not published to npm yet, so clone it and install it globally:
 
 ```sh
-git clone https://github.com/<owner>/pi-dynamic-tools.git
+git clone https://github.com/mio9/pi-dynamic-tools.git
 pi install /absolute/path/to/pi-dynamic-tools
 ```
 
