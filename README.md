@@ -39,8 +39,14 @@ deleting it removes the extension.
 The extension registers a `search_tools` tool and keeps only the core builtins
 (`read`, `bash`, `powershell`, `edit`, `write`, `grep`, `find`, `ls`),
 `search_tools`, and the billion-context tools (`compress`, `decompress`,
-`search_context`, …) active at session start — the context tools run the
-session's own compression, so they are never folded. Every other registered tool (built-in,
+`search_context`, …) active at session start. Excluded extensions are never
+folded (mirrors `EXCLUDED_EXTENSIONS` in code, each entry with its reason):
+
+- **billion-context** — runs the session's own context management; folding it
+  interferes with context management and degrades model output (potentially
+  breaking outputs).
+
+Every other registered tool (built-in,
 extension, MCP) is registered but inactive. The model calls `search_tools`
 with a query, the extension keyword-matches against tool names and
 descriptions, activates matches via `pi.setActiveTools()`, and the model

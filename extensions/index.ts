@@ -9,6 +9,15 @@ const CORE_TOOLS = new Set([
   "read", "bash", "powershell", "edit", "write", "grep", "find", "ls",
 ]);
 
+// Extensions whose tools are never folded, and why.
+const EXCLUDED_EXTENSIONS: { source: string; reason: string }[] = [
+  {
+    source: "billion-context",
+    reason:
+      "Runs the session's own context management; folding it interferes with context management and degrades model output (potentially breaking outputs).",
+  },
+];
+
 const searchToolsParams = Type.Object({
   query: Type.String({ description: "Capability or task to search for" }),
   limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 10 })),
@@ -106,11 +115,13 @@ export default function (pi: ExtensionAPI) {
   // Recompute the fold from the whitelist. fullFold=true (session start) replaces
   // the active set; false (config change) only adds whitelisted tools, never
   // yanking tools the model already loaded via search_tools.
-  // billion-context's tools run the session's own compression, so they stay
-  // declared by default; match any source form (npm: string, file path, baseDir).
-  function isBillionContextTool(tool: ToolInfo): boolean {
+  // Excluded-extension tools stay declared by default; match any source form
+  // (npm: string, file path, baseDir).
+  function isExcludedExtensionTool(tool: ToolInfo): boolean {
     const { path, source, baseDir } = tool.sourceInfo;
-    return [path, source, baseDir].some((value) => value?.includes("billion-context") ?? false);
+    return EXCLUDED_EXTENSIONS.some(
+      (excluded) => [path, source, baseDir].some((value) => value?.includes(excluded.source) ?? false),
+    );
   }
   function applyFolding(fullFold: boolean): void {
     const config = loadConfig();
@@ -118,7 +129,7 @@ export default function (pi: ExtensionAPI) {
     const isWhitelisted = (tool: ToolInfo) =>
       config.tools.includes(tool.name) ||
       config.extensions.includes(tool.sourceInfo.source) ||
-      isBillionContextTool(tool);
+      isExcludedExtensionTool(tool);
     const keep = all
       .filter((tool) => CORE_TOOLS.has(tool.name) || tool.name === "search_tools" || isWhitelisted(tool))
       .map((tool) => tool.name);
