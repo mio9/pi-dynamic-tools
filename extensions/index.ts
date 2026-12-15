@@ -1,4 +1,4 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ToolDefinition } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 
 // Tools that stay declared to the model at startup. Everything else is
@@ -7,8 +7,16 @@ const CORE_TOOLS = new Set([
   "read", "bash", "powershell", "edit", "write", "grep", "find", "ls",
 ]);
 
+const searchToolsParams = Type.Object({
+  query: Type.String({ description: "Capability or task to search for" }),
+  limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 10 })),
+});
+
 export default function (pi: ExtensionAPI) {
-  pi.registerTool({
+  const searchToolsDef: ToolDefinition<
+    typeof searchToolsParams,
+    { matches: string[]; added: string[] }
+  > = {
     name: "search_tools",
     label: "Search Tools",
     description:
@@ -17,12 +25,9 @@ export default function (pi: ExtensionAPI) {
     promptGuidelines: [
       "Use search_tools when a task requires a capability that is not currently available.",
     ],
-    parameters: Type.Object({
-      query: Type.String({ description: "Capability or task to search for" }),
-      limit: Type.Optional(Type.Integer({ minimum: 1, maximum: 10 })),
-    }),
+    parameters: searchToolsParams,
     async execute(_toolCallId, params) {
-      const terms = params.query.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      const terms = params.query.toLowerCase().split(/[^a-z0-9]+/).filter((term) => term.length > 0);
       const matches = pi
         .getAllTools()
         .filter((tool) => tool.name !== "search_tools")
@@ -65,13 +70,24 @@ export default function (pi: ExtensionAPI) {
         details: { matches, added },
       };
     },
-  });
-
+  };
+  pi.registerTool(searchToolsDef);
   pi.on("session_start", () => {
-    const keep = pi
-      .getAllTools()
+    const all = pi.getAllTools();
+    const keep = all
       .map((tool) => tool.name)
       .filter((name) => CORE_TOOLS.has(name) || name === "search_tools");
     pi.setActiveTools(keep);
+    // Folded tools' declarations leave the prompt with them, so their
+    // capabilities ride on search_tools's description, the one tool always declared.
+    const folded = all
+      .filter((tool) => !keep.includes(tool.name))
+      .map((tool) => tool.name)
+    pi.registerTool({
+      ...searchToolsDef,
+      description: folded
+        ? `${searchToolsDef.description}\nFolded tools, load one with search_tools when a task needs it:\n${folded}`
+        : searchToolsDef.description,
+    });
   });
 }
