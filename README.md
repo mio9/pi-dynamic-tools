@@ -92,11 +92,11 @@ probe (`scripts/measure.ts`), an empty prompt, fresh session:
 | |Baseline|+extension|
 |---|---|---|
 |Active tools|39|17|
-|Tool definitions sent|49,413 chars|20,265 chars|
-|System prompt|22,407 chars|18,584 chars|
+|Tool definitions sent|49,413 chars|21,512 chars|
+|System prompt|23,461 chars|19,638 chars|
 
-That is **56% fewer active tools**, **59% fewer tool-definition characters**
-and **17% smaller system prompt**. ~4 chars per token, so that is roughly
+That is **56% fewer active tools**, **56% fewer tool-definition characters**
+and **16% smaller system prompt**. ~4 chars per token, so that is roughly
 ~7,000 fewer tokens of tool definitions per turn (roughly 1,000 tokens of
 system prompt) — saved on every request.
 
@@ -107,16 +107,42 @@ pi --mode json -p "Reply with exactly OK" -e ./scripts/measure.ts 2>&1 | grep PR
 pi --mode json -p "Reply with exactly OK" -e ./scripts/measure.ts -e ./extensions/index.ts 2>&1 | grep PROBE
 ```
 
-Caveats — numbers vary with your installed extensions and tools; extra 8
-tools (web_search and family, subagent, contact_supervisor, bg_wait) remain
-active at first turn because other extensions (pi-web-access, pi-subagents)
-activate their own tools at session start; measurements are chars, not
-tokens, taken on the first turn of a fresh session. Activation is
-load-once per session: tools stay active after first search. Benefits most 
-on pi packages that add huge tool definitions. The table above predates the
-billion-context default: with billion-context installed, its context tools
-(compress, decompress, search_context, …) also stay active, so the folded
-tool count is a few higher.
+Caveats:
+
+- Numbers vary with your installed extensions and tools.
+- Extra 8 tools (web_search and family, subagent, contact_supervisor,
+  bg_wait) remain active at first turn because other extensions
+  (pi-web-access, pi-subagents) activate their own tools at session start.
+- Measurements are chars, not tokens, taken on the first turn of a fresh
+  session.
+- Activation is load-once per session: tools stay active after first search.
+- Benefits most on pi packages that add huge tool definitions.
+- billion-context's tools are registered after session start and activate
+  with their own registration, so they sit outside the table snapshot above.
+
+Test environment — numbers measured with these pi packages installed
+(`~/.pi/agent/settings.json`):
+
+- pi-lens
+- pi-debug-mode
+- pi-provider-litellm
+- @dietrichgebert/ponytail
+- pi-mcp-adapter
+- pi-exr-reader
+- @monotykamary/pi-math
+- cc-safety-net
+- @juicesharp/rpiv-ask-user-question
+- pi-web-access
+- pi-params
+- pi-alert
+- pi-better-edit
+- openwiki
+- billion-context
+- pi-open-tui
+- pi-context-view
+- pi-subagents
+- pi-image-paste
+- pi-dynamic-tools (this package)
 
 
 ## Develop
