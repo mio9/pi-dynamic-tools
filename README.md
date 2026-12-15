@@ -37,8 +37,10 @@ deleting it removes the extension.
 ## How it works
 
 The extension registers a `search_tools` tool and keeps only the core builtins
-(`read`, `bash`, `powershell`, `edit`, `write`, `grep`, `find`, `ls`) and
-`search_tools` active at session start. Every other registered tool (built-in,
+(`read`, `bash`, `powershell`, `edit`, `write`, `grep`, `find`, `ls`),
+`search_tools`, and the billion-context tools (`compress`, `decompress`,
+`search_context`, …) active at session start — the context tools run the
+session's own compression, so they are never folded. Every other registered tool (built-in,
 extension, MCP) is registered but inactive. The model calls `search_tools`
 with a query, the extension keyword-matches against tool names and
 descriptions, activates matches via `pi.setActiveTools()`, and the model
@@ -57,6 +59,24 @@ docs-only task skips an openwiki tools set, and sessions without subagent or
 delegation features skip their whole tool family. Every turn re-pays the full
 definition of every active tool, so each trimmed definition is saved on every
 request.
+
+## Configuration
+
+Run `/dynamic-tools` in the TUI to open the config UI. It lets you whitelist
+tools so they are never folded — whitelisted tools stay active at session start
+alongside the core builtins:
+
+- **Whitelist a tool by name** — type a tool name; it is validated against the
+  registered tools before being added.
+- **Whitelist all tools from an extension** — pick an extension (grouped by its
+  package source); every tool it registers stays unfolded.
+- **Remove a whitelist entry**.
+
+The whitelist is stored in `~/.pi/agent/pi-dynamic-tools.json` as
+`{ "tools": [...], "extensions": [...] }` and applies across all projects.
+Whitelisting a tool takes effect immediately (it is added to the active set);
+the folded-tool list in `search_tools`'s description is refreshed on change and
+re-folded at each session start.
 
 ## Proof
 
@@ -87,7 +107,10 @@ active at first turn because other extensions (pi-web-access, pi-subagents)
 activate their own tools at session start; measurements are chars, not
 tokens, taken on the first turn of a fresh session. Activation is
 load-once per session: tools stay active after first search. Benefits most 
-on pi packages that add huge tool definitions
+on pi packages that add huge tool definitions. The table above predates the
+billion-context default: with billion-context installed, its context tools
+(compress, decompress, search_context, …) also stay active, so the folded
+tool count is a few higher.
 
 
 ## Develop
