@@ -52,6 +52,13 @@ with a query, the extension keyword-matches against tool names and
 descriptions, activates matches via `pi.setActiveTools()`, and the model
 gets the complete updated loadout on the next request.
 
+If a model calls a folded tool directly, the agent loop fails it before execution
+("Tool `<name>` not found"). The extension catches that failure, activates the
+folded tool, and sends a steering message telling the model to re-issue the
+same call — the retry lands on the next request, where the tool is declared.
+Truly unknown tool names still fail as before; only registered-but-folded
+tools are rescued.
+
 > [!NOTE]
 > Rules and skills are out of scope: pi already handles skills dynamically
 > (name + description advertised, full SKILL.md read on demand), and rule files

@@ -153,6 +153,33 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("session_start", () => applyFolding(true));
 
+  // A model-issued call to a folded tool fails in the agent loop before the tool
+  // runs: "Tool <name> not found", isError, no durationMs. Detect it, activate
+  // the tool, and steer the model to re-issue the same call.
+  pi.on("tool_execution_end", (event) => {
+    if (!event.isError || event.durationMs !== undefined) return;
+    const parts = (event.result?.content ?? []) as { type?: string; text?: string }[];
+    const text = parts.filter((part) => part.type === "text").map((part) => part.text ?? "").join(" ");
+    if (!/^Tool .+ not found$/.test(text)) return;
+    const name = event.toolName;
+    // Only rescue tools that exist but were folded; truly unknown names stay an error.
+    if (!pi.getAllTools().some((tool) => tool.name === name)) return;
+    const active = pi.getActiveTools();
+    // Already active (an earlier call in this batch loaded it): the first failure nudged.
+    if (active.includes(name)) return;
+    pi.setActiveTools([...active, name]);
+    // Activation can be refused (hidden, not activatable); only nudge on success.
+    if (!pi.getActiveTools().includes(name)) return;
+    pi.sendMessage(
+      {
+        customType: "pi-dynamic-tools",
+        content: `Tool "${name}" was folded and not declared, so the call failed. It is now active. Re-issue the same tool call with the same arguments.`,
+        display: true,
+      },
+      { triggerTurn: true },
+    );
+  });
+
   pi.registerCommand("dynamic-tools", {
     description: "Whitelist tools or extensions so they are never folded",
     async handler(_args, ctx) {
